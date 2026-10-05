@@ -3,10 +3,10 @@
 A system to work with Scottish historical "people" records (births, deaths, marriages, census records) from [Scotland's People](https://www.scotlandspeople.gov.uk).
 
 # Project objectives
-- Develop my Clojure skills by building a larger project than the [small script-like project](https://github.com/pmcmaster/clj-cheesecal) I had previously implemented. (Wider objective is to demonstrate Clojure competence for potential employers.)
+- Develop my Clojure skills by building a reasonable-sized project. (Wider objective here is to demonstrate Clojure competence for potential employers.)
 - Start with some simple run-once processes and work up to something which holds state and uses interaction to build up links between records.
 - Experiment with Clojure web development libraries such as *ring* and *compojure* to build some simple UI for the tool.
-- Possibly discover some hidden ancestors along the way. The aim of the project is to match up records, finding (for example) a birth record and a marriage record which likely involve the same person, and from there eventually be able to build of trees of related people.
+- Possibly discover some hidden ancestors along the way. The aim here is to match up records, finding (for example) a birth record and a marriage record which likely involve the same person, and from there eventually be able to build of trees of related people.
 
 # Project prerequisites
 This project uses Clojure and [shadow-cljs](http://shadow-cljs.org). [clj-kondo](https://github.com/clj-kondo/clj-kondo) is used for linting but is not required to build the project. (I am developing this on a Mac, so [Homebrew](https://brew.sh) is used to install all of the base dependencies, and is used in the example commands shown here.)
@@ -25,6 +25,9 @@ I created a separate process to generate synthetic data which simulates some fam
 
 > [!IMPORTANT]
 > This does not overwrite any existing files, so any existing `data` directory will need to be cleared of any previous data files before executing this.
+
+### Static data
+There is some static (pre-generated) data, which is used for some unit tests, in the `data_sample` directory. This can be copied to the `data` directory instead of generating or sourcing fresh data.
 
 # Building
 To compile the CLJS files into JS it is necessary to run: `npx shadow-cljs compile mapping`. This provides the functionality for some small map views showing location data. During development `npx shadow-cljs watch mapping` can be used to allow dynamic refresh of these resources.
