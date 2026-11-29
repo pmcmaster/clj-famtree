@@ -13,6 +13,7 @@ pom.xml.asc
 .hg/
 /data
 /data_old
+/data_fake
 /.cpcache
 /node_modules
 /.shadow-cljs
