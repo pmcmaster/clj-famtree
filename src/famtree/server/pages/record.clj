@@ -6,7 +6,8 @@
             [famtree.server.pages.common :as common]
             [famtree.server.location :as location]
             [famtree.server.mapping-js :as mapping-js]
-            [famtree.probab.match :as prob-match]))
+            [famtree.probab.match :as prob-match]
+            [famtree.server.record-links :as record-links]))
 
 ;; Basic display of info relation to a single record
 
@@ -20,8 +21,17 @@
     (first (filter #(= rec-hash (hash %))
                    rec-colls/all-records))))
 
+(defn record-card
+  "Details for a particular record displated as a card, looked up based on its
+  hash"
+  [rec-hash-str]
+  (if-let [found-rec (record-from-hash rec-hash-str)]
+    (rec-views/field-detail-card found-rec)
+    (str "No rec matched hash " rec-hash-str)))
+
 (defn record-page-content
-  "Details for a particular record, looked up based on its hash"
+  "Details for a particular record, looked up based on its hash.
+  Displays breadcrumb header and card with record detail"
   [rec-hash-str]
   (if-let [found-rec (record-from-hash rec-hash-str)]
     (rec-views/detail-page found-rec)
@@ -29,10 +39,16 @@
 
 (defn linked-records
   "List what records are already linked with this one."
-  [_root-rec]
-  (h/html
-    [:h2 "Linked records"]
-    [:p "None"]))
+  [root-rec]
+  (let [linked-hashes (record-links/linked-rec-hashes-for (hash root-rec))]
+    (h/html
+      [:p (print-str @record-links/rec-links)]
+      [:h2 "Linked records"]
+      (if linked-hashes
+        (for [each-rec linked-hashes]
+          [:p each-rec])
+        [:p "No records linked to this one"])
+      [:p "(Total linked records: " (count @record-links/rec-links) ")"])))
 
 (defn fmt-3dp
   "Format `number` to 3 decimal places"
@@ -69,6 +85,11 @@
       (for [[weight other-rec] top-6]
         (h/html
           [:p
+           [:form {:action (str "/set-link/" (hash record)
+                                "/to/"
+                                (hash other-rec))}
+            [:button {:action "submit"} "Link records"]]
+           [:p (str "Link " (hash record) " with " (hash other-rec))]
            [:span {:class "badge outline"
                    :style "margin-right: 1em;
                           font-weight: bold"}

@@ -3,6 +3,7 @@
             [ring.adapter.jetty :refer [run-jetty]]
             [ring.middleware.reload :refer [wrap-reload]]
             [ring.middleware.resource :refer [wrap-resource]]
+            [ring.middleware.params :refer [wrap-params]]
             [ring.logger :refer [wrap-with-logger]]
             [ring.util.response :as resp]
             [compojure.core :refer [GET POST defroutes]]
@@ -16,6 +17,7 @@
             [famtree.server.pages.explain-weights :as explain-weights-page]
             [famtree.server.location-param :as loc-param]
             [famtree.server.location :as location]
+            [famtree.server.record-links :as record-links]
             [hiccup.middleware :refer (wrap-base-url)]))
 
 ;; Main server routes definition.
@@ -36,8 +38,11 @@
           (resp/redirect "/random-location")))
   (GET "/record/:rec-hash" [rec-hash] (record-page/record-page rec-hash))
   (GET "/coll/:coll-name" [coll-name] (rec-coll-page/content coll-name))
-  (GET "/set-link/:rec-hash/to/:coll-name" [rec-hash coll-name]
-       (link-records/set-link-page rec-hash coll-name))
+  (GET "/set-link/:rec-hash/to/:other-rec-hash" [rec-hash other-rec-hash]
+       (link-records/set-link-page rec-hash other-rec-hash))
+  (POST "/set-link" [rec1-hash rec2-hash]
+        (record-links/link-records rec1-hash rec2-hash)
+        (resp/redirect (str "/record/" rec1-hash)))
   (GET "/explain-weights" [] (explain-weights-page/content))
   (route/not-found "Page not found"))
 
@@ -45,6 +50,7 @@
   (->
     ;; Serves static resources
     (wrap-resource #'main-routes "public")
+    (wrap-params)
     (wrap-with-logger)
     (wrap-base-url)
     ;; Dynamic reloading for development

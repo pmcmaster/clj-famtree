@@ -5,24 +5,38 @@
   (:import [famtree.records
             BirthRec DeathRec MarriageRec CensusRec]))
 
-;; Basic display of records in HTML in some semi-helpful (though not pretty) way
+;; basic display of records in html in some semi-helpful (though not pretty) way
 
 (defprotocol HTMLDisplay
-  "Functions for printing records in HTML"
-  (basic-row [this] "Basic record details in a row of text")
-  (detail-page [this] "Full detail for a record"))
+  "functions for printing records in html"
+  (basic-row [this] "basic record details in a row of text")
+  (rec-label [this] "short label for this record type")
+  (unique-fields [this] "fields specific for this record type"))
 
 (def basic-sep
-  "Record separator for basic display"
+  "record separator for basic display"
   " | ")
 
+(defn field-p-from-rec
+  "paragraph of a field, with the data"
+  [field rec]
+  (h/html [:p (str field) ": " (str (field rec))])) ; todo doc
+
 (def common-fields
-  "Fields which all records have"
+  "fields which all records have"
   [:year :forename :surname :rd-name :rec-ref])
 
-(defn field-detail-page
-  "Page with detail on a record and its fields"
-  [rec rec-type field-list]
+(defn field-detail-card
+  "field detail for a record"
+  [rec]
+  (h/html [:div {:class "card"
+          :style "float: left"}
+    (for [field (concat common-fields (unique-fields rec))]
+      (field-p-from-rec field rec))]))
+
+(defn breadcrumb
+  "Breadcrumb info for `rec` of type `rec-type`"
+  [rec rec-type]
   (h/html
     [:nav {:aria-label "Breadcrumb"}
      [:ol {:class "unstyled hstack"
@@ -32,13 +46,19 @@
       [:li {:aria-hidden "true"} "/"]
       [:li
        [:a {:href "/locations" :class "unstyled"}
-        rec-type " record for " (:surname rec) ", " (:forename rec)]]]]
-    [:div {:class "card"
-           :style "float: left"}
-     (for [field common-fields]
-       [:p (str field) ": " (str (field rec))])
-     (for [field field-list]
-       [:p (str field) ": " (str (field rec))])]))
+        rec-type " record for " (:surname rec) ", " (:forename rec)]]]]))
+
+(defn field-detail-page
+  "page with detail on a record and its fields"
+  [rec rec-type]
+  (h/html
+    (breadcrumb rec rec-type)
+    (field-detail-card rec)))
+
+(defn detail-page
+  "Detail page for a record"
+  [rec]
+  (field-detail-page rec (rec-label rec)))
 
 ;; Scope to remove duplication here. Leaving as-is for now while some of the
 ;; output is adjusted often for records
@@ -50,28 +70,32 @@
                                          (:mm-name this)
                                          (:age-at-death this)
                                          (:rd-name this)]))
-  (detail-page [this] (field-detail-page this "Death" [:gender
-                                                       :mm-name :age-at-death]))
+  (rec-label [_this] "Death")
+  (unique-fields [_this] [:gender :mm-name :age-at-death])
+
   BirthRec
   (basic-row [this] (str/join basic-sep ["B" (:year this)
                                          (:forename this) (:surname this)
                                          (:gender this)
                                          (:mm-name this)
                                          (:rd-name this)]))
-  (detail-page [this] (field-detail-page this "Birth" [:gender :mm-name]))
+  (rec-label [_this] "Birth")
+  (unique-fields [_this] [:gender :mm-name])
+  
   CensusRec
   (basic-row [this] (str/join basic-sep ["C" (:year this)
                                          (:forename this) (:surname this)]))
-  (detail-page [this] (field-detail-page this "Census" [:gender :county-city
-                                                        :age-at-census]))
+  (rec-label [_this] "Census")
+  (unique-fields [_this] [:gender :county-city :age-at-census])
+
   MarriageRec
   (basic-row [this] (str/join basic-sep ["M" (:year this)
                                          (:forename this) (:surname this)
                                          (:spouse-forename this)
                                          (:spouse-surname this)
                                          (:rd-name this)]))
-  (detail-page [this] (field-detail-page this "Marriage" [:spouse-forename
-                                                          :spouse-surname])))
+  (rec-label [_this] "Marriage")
+  (unique-fields [_this] [:spouse-forename :spouse-surname]))
 
 (defn basic-row-with-link
   "Basic info for a row with a link to detail for the record"
