@@ -5,7 +5,7 @@
   (:import [famtree.records
             BirthRec DeathRec MarriageRec CensusRec]))
 
-;; basic display of records in html in some semi-helpful (though not pretty) way
+;; Basic display of records in HTML in some semi-helpful (though not pretty) way
 
 (defprotocol HTMLDisplay
   "functions for printing records in html"
@@ -18,9 +18,9 @@
   " | ")
 
 (defn field-p-from-rec
-  "paragraph of a field, with the data"
+  "Paragraph element, displaying the info for `field` from `rec`"
   [field rec]
-  (h/html [:p (str field) ": " (str (field rec))])) ; todo doc
+  (h/html [:p (str field) ": " (str (field rec))]))
 
 (def common-fields
   "fields which all records have"
