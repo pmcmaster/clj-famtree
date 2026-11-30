@@ -11,8 +11,6 @@
 
 ;; Basic display of info relation to a single record
 
-;; TODO: Implementation of showing linked records
-
 (defn record-from-hash
   "Look-up record based on its hash. Returns the found record, or nil if no
    match"
@@ -42,11 +40,10 @@
   [root-rec]
   (let [linked-hashes (record-links/linked-rec-hashes-for (hash root-rec))]
     (h/html
-      [:p (print-str @record-links/rec-links)]
       [:h2 "Linked records"]
       (if linked-hashes
         (for [each-rec linked-hashes]
-          [:p each-rec])
+          (rec-views/basic-row-with-link (record-from-hash each-rec)))
         [:p "No records linked to this one"])
       [:p "(Total linked records: " (count @record-links/rec-links) ")"])))
 
@@ -80,6 +77,9 @@
   "Display match scores for this record against another record type"
   [record other-rec-coll]
   (let [match-results (prob-match/match-against record other-rec-coll)
+        linked-record-hashes (get
+                               record-links/linked-rec-hashes-for
+                               (hash record) #{})
         top-6 (take 6 match-results)]
     (h/html
       (for [[weight other-rec] top-6]
@@ -88,16 +88,20 @@
            [:form {:action (str "/set-link/" (hash record)
                                 "/to/"
                                 (hash other-rec))}
-            [:button {:action "submit"} "Link records"]]
-           [:p (str "Link " (hash record) " with " (hash other-rec))]
-           [:span {:class "badge outline"
-                   :style "margin-right: 1em;
-                          font-weight: bold"}
-            (fmt-3dp weight)]
-           (rec-views/basic-row other-rec)
-           [:ul {:class "unstyled"}
-            (match-score-breakdown
-              (prob-match/match-scores record other-rec))]])))))
+            [:span {:class "badge outline"
+                    :style "margin-right: 1em;
+                    font-weight: bold"}
+             (fmt-3dp weight)]
+            (rec-views/basic-row other-rec)
+            (if (linked-record-hashes (str (hash other-rec)))
+              " (Already linked)"
+              [:button {:action "submit"
+                        :class "small"
+                        :style "margin-left: 1em"}
+               "Link records"])
+            [:ul {:class "unstyled"}
+             (match-score-breakdown
+               (prob-match/match-scores record other-rec))]]])))))
 
 (defn record-page
   "Page for a single record"

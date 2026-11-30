@@ -125,7 +125,7 @@ Basic landing page with links to other sections.
 Record list page, listing records associated with a particular record set.
 ![Record list page](doc_images/record_list.png)
 
-Record detail, showing scores against other possibly-related records and the selected one. Will eventually show records which have been manually linked.
+Record detail, showing scores against other possibly-related records and the selected one. Allows linking of records and shows already-linked records.
 ![Record detail page](doc_images/record_detail.png)
 
 An explanation of the currently-configured weights (90.0%, 60.0% etc., shown below) being used for comparison.
@@ -193,11 +193,6 @@ This produced useful pointers to the Fellegi-Sunter method of record matching, w
 
 No AI was used for 'coaching' for learning Clojure. I have two books which I've been reading through regularly as I go along: *Programming Clojure* (Miller, Halloway, Bedra) and *Getting Clojure* (Olsen). Both of these are great, and I've enjoyed this approach.
 
-At the same time as improving my Clojure I was also working to pick up some other skills which I'd never quite found the time for, but had been wanting to investigate:
-- I switched to using [fish](https://fishshell.com) for my shell - it seems to just do what I want without needing other shortcuts so often
-- Using [Jujitsu](https://www.jj-vcs.dev/) instead of (but actually on-top-of) git. This has been a lot of fun. jj seems to have a much smaller mental footprint than git, but yet somehow more flexibility
-- Using vim for text editing instead of TextMate and Xcode which I'd been using previously. This one was quite a steep learning curve, I'd say more-so than Clojure itself, but has been very rewarding. (I've been working through two books: *Practical Vim* and *Modern Vim*, both by Drew Neil)
-
 # Limitations and caveats
 - The records themselves are incomplete by definition, so getting a 'full picture' of history from this process is unrealistic.
 - The project is also very much a work-in-progress. Although my Clojure proficiency has increased in the course of the project, the project itself has not realised the goals I envisaged for discovering relationships between records. This project is a hobby with no particular hard deadlines, so it has taken several turns around interesting Clojure learning directions which are not strictly related or necessary for the overall long-term project goal.
@@ -210,9 +205,10 @@ At the same time as improving my Clojure I was also working to pick up some othe
 - There is quite a lot of jumping through hoops to get mock test data set up for the unit test runs. The tests which reference actual data files run independently of the `data` directory, and use some static data in the `data_sample` direcotry. Other tests use mocked data for the specific parts of the system they reference. Would be desirable to clean this up a bit.
 
 # Next steps
-- Manually setting up linking between records, and showing that on the web interface. **This is what I am actively developing at the moment**.
+- Set-up for linking records between people (e.g., a parent-child relationship) instead of just common records for individual people.
 - More test coverage.
 - Removal of old code.
+- Thorough pass through to clean up some duplicated code.
 - I'd like to have more generative tests, and ideally have the generative process for sample data both using likely using Spec. (There is some [previous exploratory work using spec in another branch](https://github.com/pmcmaster/clj-famtree/blob/spec/src/famtree/record_specs.clj), which I will resurrect at some point.)
 - Graphical display of trees of linked records.
 - Address the several TODOs, mostly relating to minor clean-ups required in the code.
