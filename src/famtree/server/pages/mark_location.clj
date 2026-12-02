@@ -7,7 +7,8 @@
     [famtree.server.pages.common :as common]
     [famtree.server.location :as location]
     [famtree.server.location-param :as loc-param]
-    [famtree.server.mapping-js :as mapping-js]))
+    [famtree.server.mapping-js :as mapping-js]
+    [famtree.server.breadcrumbs :as breadcrumbs]))
 
 ;; Page content for setting or updating geolocation information for a location
 
@@ -18,8 +19,7 @@
 
 (defn content
   "Page for editing the info with a named location"
-  ;; TODO: Split this out a bit, possibly by extracting the breadcrumb logic
-  ;; to somewhere it can be reused?
+  ;; TODO: Split this out a bit more
   [loc-hash-str]
   (let [found-loc (loc-param/location-name-from-hash loc-hash-str)
         first-word (first-word-of found-loc)
@@ -31,15 +31,9 @@
        (common/oat-header)
        (mapping-js/headers-default)]
      [:body 
-      [:nav {:aria-label "Breadcrumb"}
-       [:ol {:class "unstyled hstack"
-             :style "font-size: var(--text-7)"}
-        [:li [:a {:href "/" :class "unstyled"} "Home"]]
-        [:li {:aria-hidden "true"} "/"]
-        [:li [:a {:href "/locations" :class "unstyled"} "Locations"]]
-        [:li {:aria-hidden "true"} "/"]
-        [:li {:class "unstyled"} [:strong found-loc]]]]
-
+      (breadcrumbs/with-home
+        [["Locations" "/locations"]]
+        found-loc)
       [:div {:id "map"}]
       [:div {:class "card"} [:form
         {:method "post"

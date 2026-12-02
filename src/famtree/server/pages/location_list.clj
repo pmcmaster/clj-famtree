@@ -5,7 +5,8 @@
             [famtree.server.pages.common :as common]
             [famtree.server.location :as location]
             [famtree.server.mapping-js :as mapping-js]
-            [famtree.server.record-views :as rec-views]))
+            [famtree.server.record-views :as rec-views]
+            [famtree.server.breadcrumbs :as breadcrumbs]))
 
 ;; Pages which show multiple locations
 
@@ -18,14 +19,7 @@
      [:head [:title "Locations"]
       (common/oat-header)]
      [:body 
-      [:nav {:aria-label "Breadcrumb"}
-       [:ol {:class "unstyled hstack"
-             :style "font-size: var(--text-7)"}
-        [:li
-         [:a {:href "/" :class "unstyled"} "Home"]]
-        [:li {:aria-hidden "true"} "/"]
-        [:li {:class "unstyled"}
-         [:strong "Locations"]]]]
+      (breadcrumbs/with-home "Locations")
       [:div {:class "card"}
        [:p (str (count all-locs)
                 " locations ("
@@ -50,14 +44,7 @@
        (common/oat-header)
        (mapping-js/headers-default)]
       [:body 
-       [:nav {:aria-label "Breadcrumb"}
-        [:ol {:class "unstyled hstack"
-              :style "font-size: var(--text-7)"}
-         [:li [:a {:href "/" :class "unstyled"} "Home"]]
-         [:li {:aria-hidden "true"} "/"]
-         [:li {:class "unstyled"}
-          "Locations for " [:strong (str year)]]
-          ]]
+       (breadcrumbs/with-home (str "Locations for " year))
        [:p {:style "font-size: var(--text-7))"}
         [:a {:href (str "/locations-by-year/" (dec year))}
          "Prev (" (str (dec year) ")")]

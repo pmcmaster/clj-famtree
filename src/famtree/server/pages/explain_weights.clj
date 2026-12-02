@@ -4,7 +4,8 @@
             [famtree.probab.comp-forename :as comp-forename]
             [famtree.probab.comp-gender :as comp-gender]
             [famtree.probab.comp-location :as comp-location]
-            [famtree.probab.felligi-sunter :refer [match-fn-name-to-short]]))
+            [famtree.probab.felligi-sunter :refer [match-fn-name-to-short]]
+            [famtree.server.breadcrumbs :as breadcrumb]))
 
 ;; TODO Add more of a dynamic explanation of what the probabilities may
 ;; represent (cooincidence, high/low cardinality etc.)
@@ -33,14 +34,7 @@
     [:head [:title "Weights Explanation"]
      (common/oat-header)]
     [:body
-     [:nav {:aria-label "Breadcrumb"}
-      [:ol {:class "unstyled hstack"
-            :style "font-size: var(--text-7)"}
-       [:li
-        [:a {:href "/" :class "unstyled"} "Home"]]
-       [:li {:aria-hidden "true"} "/"]
-       [:li {:class "unstyled"}
-        [:strong "Explain Weights"]]]]
+     (breadcrumb/with-home "Explain Weights")
      [:p "Explanation of the currently-configured weights which are used for "
       "matching pairs of records"]
      (weight-explaination-for comp-forename/fns-and-weights "Forename")

@@ -1,7 +1,8 @@
 (ns famtree.server.record-views
   (:require [famtree.records]
             [hiccup.core :as h]
-            [clojure.string :as str])
+            [clojure.string :as str]
+            [famtree.server.breadcrumbs :as breadcrumbs])
   (:import [famtree.records
             BirthRec DeathRec MarriageRec CensusRec]))
 
@@ -37,16 +38,9 @@
 (defn breadcrumb
   "Breadcrumb info for `rec` of type `rec-type`"
   [rec rec-type]
-  (h/html
-    [:nav {:aria-label "Breadcrumb"}
-     [:ol {:class "unstyled hstack"
-           :style "font-size: var(--text-7)"}
-      [:li
-       [:a {:href "/" :class "unstyled"} "Home"]]
-      [:li {:aria-hidden "true"} "/"]
-      [:li
-       [:a {:href "/locations" :class "unstyled"}
-        rec-type " record for " (:surname rec) ", " (:forename rec)]]]]))
+  (breadcrumbs/with-home (str rec-type " record for "
+                              (:surname rec) ", "
+                              (:forename rec))))
 
 (defn field-detail-page
   "page with detail on a record and its fields"
